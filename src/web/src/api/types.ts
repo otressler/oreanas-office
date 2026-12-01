@@ -125,6 +125,8 @@ export type BoardViewer = Schemas['BoardViewer']
 export type FogView = Schemas['FogView']
 export type FogArea = Schemas['FogArea']
 export type FogDocument = Schemas['FogDocument']
+// Factions (knowledge/features/factions.md).
+export type Faction = Schemas['Faction']
 export type PlayMode = Schemas['PlayMode']
 export type SetPlayModeRequest = Schemas['SetPlayModeRequest']
 export type PresenceState = Schemas['PresenceState']

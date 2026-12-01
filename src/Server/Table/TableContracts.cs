@@ -353,8 +353,9 @@ public record TokenHiddenEvent(Guid EncounterId, Guid TokenId);
 
 public record SpawnCreaturesRequest(Guid EncounterId, List<SpawnedCreature> Creatures, bool Hidden);
 
-// The top-left cell of the new token.
-public record SpawnedCreature(Guid CreatureTypeId, int X, int Y);
+// The top-left cell of the new token. FactionId: one of the encounter's factions; null for the
+// default, the first one (knowledge/features/factions.md).
+public record SpawnedCreature(Guid CreatureTypeId, int X, int Y, Guid? FactionId = null);
 
 // TokenIds: the new tokens, for the undo bar. Null with an Error.
 public record SpawnResult(ApiErrorCode? Error, List<Guid>? TokenIds);

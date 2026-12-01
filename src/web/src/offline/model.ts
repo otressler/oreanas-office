@@ -4,6 +4,7 @@ import type {
   CreatureSize,
   EncounterMapCopy,
   EncounterStatus,
+  Faction,
   FogDocument,
   InitiativeRollMode,
   SessionStatus,
@@ -48,6 +49,8 @@ export interface LocalCreatureToken {
   initiativeRollMode?: InitiativeRollMode | null
   /** The hit points this creature starts with; absent or null takes the type's. */
   maxHitPoints?: number | null
+  /** Its faction among the encounter's; absent or null is the default, the first one. */
+  factionId?: string | null
 }
 
 export interface LocalEncounter {
@@ -64,6 +67,11 @@ export interface LocalEncounter {
   mapCopy: EncounterMapCopy | null
   /** The encounter's fog (fog of war); absent or null while fog is off. */
   fog?: FogDocument | null
+  /**
+   * The creatures' factions in order, the first the default (knowledge/features/factions.md);
+   * absent or null while only "Gegner" in red.
+   */
+  factions?: Faction[] | null
   createdAt: string
   updatedAt: string
   sync: SyncState

@@ -57,7 +57,8 @@ public record BoardStateResponse(
     FogView? Fog,
     PlayMode PlayMode,
     PresenceState Presence,
-    InitiativeView? Initiative = null);
+    InitiativeView? Initiative = null,
+    List<Faction>? Factions = null);
 
 // The initiative list on the session DM's board (knowledge/features/initiative.md); null on
 // every other board. Version: InitiativeVersion; devices keep the list with the higher
@@ -134,6 +135,9 @@ public record BoardBackground(Guid AssetId, string Url, double X, double Y, doub
 // BoardStateResponse.RemovedTokens. HitPoints and MaxHitPoints: a creature's hit points
 // left and its maximum, only on a Dm board, both null when it has no maximum. Dead: the
 // session DM marked the creature dead; every board shows it (knowledge/features/hit-points.md).
+// For a creature, Color is its faction's ring colour, null for the default red, and FactionId
+// its faction among BoardStateResponse.Factions, only on a Dm board; null for characters
+// (knowledge/features/factions.md).
 public record BoardToken(
     Guid Id,
     TokenKind Kind,
@@ -154,7 +158,8 @@ public record BoardToken(
     bool Hidden = false,
     int? HitPoints = null,
     int? MaxHitPoints = null,
-    bool Dead = false);
+    bool Dead = false,
+    Guid? FactionId = null);
 
 // A status on a token. Level: 1-6 for statuses with levels, else null. AppliedByUserId:
 // who put it on (the card's "von Eli"); a player may remove only their own. FromSharedScreen:

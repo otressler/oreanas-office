@@ -10,6 +10,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import type { BoardState, BoardToken, BoardTokenStatus } from '../api/types'
 import { ringColor } from '../board/palette'
+import { factionOf, factionsOf } from '../encounters/factions'
 import { inputClass } from '../components/styles'
 import { Button } from '../components/ui'
 import { MAX_MAX, parseHitPoints } from '../hitPoints/hitPoints'
@@ -41,7 +42,9 @@ export interface CardLive {
 
 export interface TokenCardProps {
   shown: ShownCard
-  board: Pick<BoardState, 'isSessionDm' | 'people' | 'statuses'>
+  /** Factions: only on the session DM's board, which names a creature's faction. */
+  board: Pick<BoardState, 'isSessionDm' | 'people' | 'statuses'> &
+    Partial<Pick<BoardState, 'factions'>>
   userId: string
   /** The controls as they apply now, and the selected token, for the first line. */
   controls: Controls
@@ -147,6 +150,11 @@ export function TokenCard(props: TokenCardProps) {
                 {tokenKind(token, props.board.people)}
                 {token.dead && <span className="ml-2 text-candle">{t.dead}</span>}
               </p>
+              {token.kind === 'creature' && factionsOf(props.board.factions).length > 1 && (
+                <p className="truncate text-sm text-dim">
+                  {de.factions.label}: {factionOf(props.board.factions, token.factionId).name}
+                </p>
+              )}
               <p className="truncate text-sm text-dim">{tokenMeasures(token)}</p>
             </>
           )}

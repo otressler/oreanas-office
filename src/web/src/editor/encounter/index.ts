@@ -4,7 +4,7 @@ import type { EditorTool } from '../tools'
 import { EncounterIcon } from './icons'
 import { EncounterPanel } from './panels'
 
-export { creatureTools } from './creatureTools'
+export { creatureTools, factionsTool } from './creatureTools'
 export { EncounterMenu } from './EncounterListPanel'
 export { EncounterSummary } from './panels'
 

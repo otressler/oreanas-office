@@ -107,7 +107,7 @@ function setup(
 const placed = (...types: SpawnType[]): SpawnDraft => ({
   ...NEW_SPAWN,
   picked: types.at(-1) ?? null,
-  placements: types.map((type, i) => ({ key: `k${i}`, type, x: i, y: 0 })),
+  placements: types.map((type, i) => ({ key: `k${i}`, type, x: i, y: 0, factionId: null })),
 })
 
 describe('SpawnPanel picker', () => {

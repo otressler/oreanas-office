@@ -26,16 +26,18 @@ public static class TableVisibility
         MapGrid.FootprintCells(size, x, y).All(cell => !fog.Contains(cell));
 
     // A token as players may know it: never hidden, and without hit points, which are the
-    // session DM's alone (knowledge/features/hit-points.md). Whether it is dead stays.
+    // session DM's alone (knowledge/features/hit-points.md). Whether it is dead stays. The
+    // faction's ring colour stays, but not which faction it is: the names are the session
+    // DM's (knowledge/features/factions.md).
     public static BoardToken ForPlayers(BoardToken token) =>
-        token with { Hidden = false, HitPoints = null, MaxHitPoints = null };
+        token with { Hidden = false, HitPoints = null, MaxHitPoints = null, FactionId = null };
 
     // The board as players get it. Hidden creatures and removed tokens are gone, the layout
     // keeps only revealed cells and the cells under characters, a feature stays only when
     // one of its cells is revealed (then whole), entrances keep only revealed cells, and
     // the fog lists hidden cells without areas. Statuses are cut to the visible tokens. The
     // initiative list is the session DM's alone (knowledge/features/initiative.md), and so
-    // are hit points.
+    // are hit points and the factions' names.
     public static BoardStateResponse ForPlayers(BoardStateResponse board)
     {
         var fog = FogSet(board.Fog);
@@ -52,6 +54,7 @@ public static class TableVisibility
             Statuses = [.. board.Statuses.Where(s => used.Contains(s.Id))],
             Fog = board.Fog is null ? null : board.Fog with { Areas = [] },
             Initiative = null,
+            Factions = null,
         };
     }
 

@@ -6,6 +6,7 @@ import type { BoardState, BoardToken, CreatureSize, SpawnCreaturesRequest } from
 import type { GridPoint, MapGrid } from '../../board/geometry'
 import { chooseTarget, covers } from '../../table/controls'
 import { nextLabel } from '../../editor/encounter/tokens'
+import { factionOf, storedFactionId } from '../../encounters/factions'
 
 /** The part of a creature type spawning needs. */
 export interface SpawnType {
@@ -20,6 +21,8 @@ export interface Placement {
   type: SpawnType
   x: number
   y: number
+  /** The faction it joins; null for the default (knowledge/features/factions.md). */
+  factionId: string | null
 }
 
 export interface SpawnDraft {
@@ -30,6 +33,8 @@ export interface SpawnDraft {
   finished: boolean
   /** Spawn them hidden ("Verborgen"). */
   hidden: boolean
+  /** The faction the next tap's creature joins; null for the default. */
+  factionId: string | null
 }
 
 export const NEW_SPAWN: SpawnDraft = {
@@ -37,10 +42,16 @@ export const NEW_SPAWN: SpawnDraft = {
   placements: [],
   finished: false,
   hidden: false,
+  factionId: null,
 }
 
 export function pickSpawnType(draft: SpawnDraft, type: SpawnType): SpawnDraft {
   return { ...draft, picked: type, finished: false }
+}
+
+/** The faction the next taps' creatures join; tokens placed already keep theirs. */
+export function pickSpawnFaction(draft: SpawnDraft, factionId: string | null): SpawnDraft {
+  return { ...draft, factionId }
 }
 
 /** The placed token whose footprint covers the cell, the latest first. */
@@ -68,7 +79,10 @@ export function tapSpawn(
   if (!type) return draft
   const at = chooseTarget(grid, type.size, cell)
   if (!at) return draft
-  return { ...draft, placements: [...draft.placements, { key, type, x: at.x, y: at.y }] }
+  return {
+    ...draft,
+    placements: [...draft.placements, { key, type, x: at.x, y: at.y, factionId: draft.factionId }],
+  }
 }
 
 export function finishSpawn(draft: SpawnDraft): SpawnDraft {
@@ -91,7 +105,8 @@ export function setSpawnHidden(draft: SpawnDraft, hidden: boolean): SpawnDraft {
  */
 export function previewTokens(
   draft: SpawnDraft,
-  board: Pick<BoardState, 'tokens' | 'removedTokens' | 'fog'>,
+  board: Pick<BoardState, 'tokens' | 'removedTokens' | 'fog'> &
+    Partial<Pick<BoardState, 'factions'>>,
 ): BoardToken[] {
   const known = [...board.tokens, ...board.removedTokens].map((t) => ({
     id: t.id,
@@ -126,7 +141,7 @@ export function previewTokens(
       colorIndex: null,
       version: 0,
       imageUrl: null,
-      color: null,
+      color: factionOf(board.factions, p.factionId).color,
       statuses: [],
       hidden: false,
       dead: false,
@@ -144,11 +159,20 @@ export function spawnIds(draft: SpawnDraft): Set<string> {
   return new Set(draft.placements.map((p) => spawnId(p.key)))
 }
 
-export function toRequest(encounterId: string, draft: SpawnDraft): SpawnCreaturesRequest {
+export function toRequest(
+  encounterId: string,
+  draft: SpawnDraft,
+  factions: BoardState['factions'] = null,
+): SpawnCreaturesRequest {
   return {
     encounterId,
     hidden: draft.hidden,
-    creatures: draft.placements.map((p) => ({ creatureTypeId: p.type.id, x: p.x, y: p.y })),
+    creatures: draft.placements.map((p) => ({
+      creatureTypeId: p.type.id,
+      x: p.x,
+      y: p.y,
+      factionId: storedFactionId(factions, p.factionId),
+    })),
   }
 }
 

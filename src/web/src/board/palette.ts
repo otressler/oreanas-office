@@ -75,17 +75,17 @@ export const CHARACTER_RINGS = [
   '#e8e4dc', // white
 ] as const
 
-/** Every creature has the same red ring. */
+/** The creatures' red: the ring of the default faction "Gegner" (knowledge/features/factions.md). */
 export const CREATURE_RING = '#e5484d'
 
 /**
  * A character's ring: the colour its player picked, else the default by colorIndex
- * (wrapping around the palette). Creatures get the red.
+ * (wrapping around the palette). A creature's: its faction's colour, else the red.
  */
 export function ringColor(
   token: Pick<BoardToken, 'kind' | 'colorIndex'> & { color?: string | null },
 ): string {
-  if (token.kind === 'creature') return CREATURE_RING
+  if (token.kind === 'creature') return token.color || CREATURE_RING
   if (token.color) return token.color
   return defaultRingColor(token.colorIndex)
 }

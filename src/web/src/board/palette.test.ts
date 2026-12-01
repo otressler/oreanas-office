@@ -10,7 +10,7 @@ import {
 } from './palette'
 
 describe('ringColor', () => {
-  it('gives creatures the red ring', () => {
+  it('gives creatures without a faction colour the red ring', () => {
     expect(ringColor({ kind: 'creature', colorIndex: null })).toBe(CREATURE_RING)
     expect(ringColor({ kind: 'creature', colorIndex: 3 })).toBe(CREATURE_RING)
   })
@@ -25,10 +25,12 @@ describe('ringColor', () => {
     expect(ringColor({ kind: 'character', colorIndex: null })).toBe(CHARACTER_RINGS[0])
   })
 
-  it('takes a colour the player picked over the default, but never for creatures', () => {
+  it('takes a colour the player picked over the default, and a creature’s faction colour', () => {
     expect(ringColor({ kind: 'character', colorIndex: 2, color: '#123abc' })).toBe('#123abc')
     expect(ringColor({ kind: 'character', colorIndex: 2, color: null })).toBe(CHARACTER_RINGS[2])
-    expect(ringColor({ kind: 'creature', colorIndex: null, color: '#123abc' })).toBe(CREATURE_RING)
+    // A creature's colour is its faction's (knowledge/features/factions.md).
+    expect(ringColor({ kind: 'creature', colorIndex: null, color: '#123abc' })).toBe('#123abc')
+    expect(ringColor({ kind: 'creature', colorIndex: null, color: null })).toBe(CREATURE_RING)
   })
 })
 

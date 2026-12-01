@@ -60,7 +60,8 @@ public record SyncMapData(
     MapGridStyle GridStyle = MapGridStyle.Normal);
 
 // Status: a device pushes only Draft or Ready. SessionId: the session the fight is planned
-// for; a different one moves it (knowledge/domain/session.md).
+// for; a different one moves it (knowledge/domain/session.md). Factions: in order, the first
+// the default; null or empty for only "Gegner" in red (knowledge/features/factions.md).
 public record SyncEncounterData(
     string Name,
     Guid BattleMapId,
@@ -68,13 +69,15 @@ public record SyncEncounterData(
     DateTimeOffset? ArchivedAt,
     List<SyncCreatureToken> Tokens,
     Guid SessionId,
-    FogDocument? Fog = null);
+    FogDocument? Fog = null,
+    List<Faction>? Factions = null);
 
 // Elevation is not pushed: the server takes the highest elevation under the footprint.
 // Hidden: only the session DM sees it until revealed (knowledge/features/fog-of-war.md).
 // InitiativeModifier and InitiativeRollMode: this creature's own; null takes the type's
 // (knowledge/features/initiative.md). MaxHitPoints: the hit points it starts with, 1 to 999;
-// null takes the type's (knowledge/features/hit-points.md).
+// null takes the type's (knowledge/features/hit-points.md). FactionId: one of the encounter's
+// factions; null, or the first faction's id, for the default (knowledge/features/factions.md).
 public record SyncCreatureToken(
     Guid Id,
     Guid CreatureTypeId,
@@ -85,7 +88,8 @@ public record SyncCreatureToken(
     bool Hidden = false,
     int? InitiativeModifier = null,
     InitiativeRollMode? InitiativeRollMode = null,
-    int? MaxHitPoints = null);
+    int? MaxHitPoints = null,
+    Guid? FactionId = null);
 
 // What the server sends back for an encounter: the pushed fields plus the server-only ones.
 public record SyncEncounterServerData(
@@ -96,7 +100,8 @@ public record SyncEncounterServerData(
     List<SyncCreatureToken> Tokens,
     Guid SessionId,
     EncounterMapCopy? MapCopy,
-    FogDocument? Fog = null);
+    FogDocument? Fog = null,
+    List<Faction>? Factions = null);
 
 // POST /api/sync/push. Items are handled in request order, each in its own transaction.
 public record SyncPushRequest(List<SyncPushItem> Items);

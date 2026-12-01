@@ -2244,6 +2244,8 @@ export const de = {
       'Zu diesem Motiv gibt es Bilder oder ein Bild wird gerade gemalt. Nur Motive ohne Bilder lassen sich löschen.',
     glossaryInvalid:
       'Das Regelglossar ist ungültig: Jeder Eintrag braucht einen eindeutigen Namen und einen Text.',
+    factionsInvalid:
+      'Mit den Fraktionen stimmt etwas nicht: ein leerer oder doppelter Name, eine ungültige Farbe, mehr als 8 Fraktionen, oder eine Kreatur in einer Fraktion, die es nicht gibt.',
     revisionOutdated:
       'Die Karte wurde nach der Überarbeitung geändert. Zurücksetzen würde diese Änderung verlieren.',
   } satisfies Record<ApiErrorCode, string>,
@@ -2584,11 +2586,49 @@ export const de = {
   },
 
   /** The editor's encounter mode: creatures, placement, ready (lane: bestiary). */
+  /** An encounter's factions (knowledge/features/factions.md). */
+  factions: {
+    title: 'Fraktionen',
+    /** The default faction while the DM hasn't renamed it. */
+    defaultName: 'Gegner',
+    /** A new faction's name, e.g. "Fraktion 2". */
+    newName: (n: number) => `Fraktion ${n}`,
+    help: 'Jede Fraktion hat ihre eigene Ringfarbe. Zieh eine Kreatur am Griff ⠿ in eine andere Fraktion, oder wähle mit dem Griff und den Pfeiltasten.',
+    defaultHint: 'Neue Kreaturen kommen in die erste Fraktion. Sie lässt sich nicht löschen.',
+    add: 'Fraktion hinzufügen',
+    full: 'Mehr als 8 Fraktionen gehen nicht.',
+    name: 'Name der Fraktion',
+    nameLength: 'Der Name braucht 1 bis 40 Zeichen.',
+    nameTaken: 'Diesen Namen hat schon eine andere Fraktion.',
+    /** The delete button's accessible name, e.g. "Verbündete löschen". */
+    remove: (name: string) => `${name} löschen`,
+    /** After deleting, its creatures are in the first faction, e.g. "Gegner". */
+    removed: (name: string, to: string) =>
+      `${name} gelöscht. Ihre Kreaturen gehören jetzt zu ${to}.`,
+    empty: 'Keine Kreatur. Zieh eine hierher.',
+    /** The drag handle's accessible name, e.g. "Goblin 1 verschieben". */
+    handle: (label: string) => `${label} verschieben`,
+    handleHint: 'Ziehen oder Pfeiltasten hoch und runter wechseln die Fraktion.',
+    /** Announced after a move, e.g. "Goblin 1 gehört jetzt zu Verbündete." */
+    moved: (label: string, faction: string) => `${label} gehört jetzt zu ${faction}.`,
+    /** The creature's faction in the select panel, the spawn bar and the DM's token card. */
+    label: 'Fraktion',
+    /** The colour button's accessible name, e.g. "Ringfarbe von Gegner". */
+    colorOf: (name: string) => `Ringfarbe von ${name}`,
+    custom: 'Eigener Farbcode',
+    addCustom: 'Eigene Farbe',
+    colorInvalid: 'Ein Farbcode ist # und sechs Zeichen aus 0–9 und a–f, etwa #4cc76a.',
+    /** Names of the offered colours, in the order of FACTION_RINGS. */
+    swatches: ['Rot', 'Blau', 'Grün', 'Orange', 'Lila', 'Türkis', 'Pink', 'Zitronengelb', 'Weiß'],
+    pick: (name: string) => `Farbe ${name}`,
+  },
+
   encounterEditor: {
     title: 'Begegnung',
     tools: {
       place: 'Platzieren',
       select: 'Auswählen',
+      factions: 'Fraktionen',
     },
     // The map mode's list of encounters, opened from the header.
     listTitle: 'Begegnungen',

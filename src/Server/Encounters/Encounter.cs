@@ -70,6 +70,11 @@ public class Encounter
 
     public int InitiativeVersion { get; set; }
 
+    // knowledge/features/factions.md: the creatures' groups in order, the first one the
+    // default (Token.FactionId null). Null while the encounter has only "Gegner" in red. Set
+    // while preparing; a running fight keeps them as they were when it started.
+    public List<Faction>? Factions { get; set; }
+
     public Campaign Campaign { get; set; } = null!;
 
     public BattleMap BattleMap { get; set; } = null!;
@@ -129,6 +134,15 @@ internal sealed class EncounterConfiguration : IEntityTypeConfiguration<Encounte
                     initiative => JsonSerializer.Serialize(initiative, LayoutJson).GetHashCode(),
                     initiative => JsonSerializer.Deserialize<InitiativeDocument>(JsonSerializer.Serialize(initiative, LayoutJson), LayoutJson)))
             .HasColumnName("InitiativeJson");
+        encounter.Property(e => e.Factions)
+            .HasConversion(
+                factions => JsonSerializer.Serialize(factions, LayoutJson),
+                json => JsonSerializer.Deserialize<List<Faction>>(json, LayoutJson),
+                new ValueComparer<List<Faction>?>(
+                    (a, b) => JsonSerializer.Serialize(a, LayoutJson) == JsonSerializer.Serialize(b, LayoutJson),
+                    factions => JsonSerializer.Serialize(factions, LayoutJson).GetHashCode(),
+                    factions => JsonSerializer.Deserialize<List<Faction>>(JsonSerializer.Serialize(factions, LayoutJson), LayoutJson)))
+            .HasColumnName("FactionsJson");
 
         // A spawn slots its creatures into the list while the DM may be saving a new order.
         encounter.Property(e => e.InitiativeVersion).IsConcurrencyToken();

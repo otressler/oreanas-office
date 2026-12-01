@@ -6,6 +6,7 @@ import type {
   BoardToken,
   CreatureSize,
   EncounterStatus,
+  Faction,
   FogDocument,
   InitiativeRollMode,
 } from '../../api/types'
@@ -17,6 +18,7 @@ import {
   type GridPoint,
   type MapGrid,
 } from '../../board/geometry'
+import { factionOf } from '../../encounters/factions'
 import type { LocalCreatureToken, LocalEncounter } from '../../offline/model'
 
 /** What the encounter editor changes, and what undo and redo restore. */
@@ -28,6 +30,11 @@ export interface EncounterDoc {
   tokens: LocalCreatureToken[]
   /** Fog of war (knowledge/features/fog-of-war.md); absent or null while fog is off. */
   fog?: FogDocument | null
+  /**
+   * The creatures' factions, the first the default (knowledge/features/factions.md); absent
+   * or null while only "Gegner" in red.
+   */
+  factions?: Faction[] | null
 }
 
 /** The server's limits for encounter names and token labels. */
@@ -36,10 +43,15 @@ export const LABEL_MAX = 40
 
 /** The editable part of a stored encounter. */
 export function encounterDocOf(record: LocalEncounter): EncounterDoc {
-  const { name, status, archivedAt, tokens, fog } = record
-  return fog === undefined
-    ? { name, status, archivedAt, tokens }
-    : { name, status, archivedAt, tokens, fog }
+  const { name, status, archivedAt, tokens, fog, factions } = record
+  return {
+    name,
+    status,
+    archivedAt,
+    tokens,
+    ...(fog !== undefined && { fog }),
+    ...(factions !== undefined && { factions }),
+  }
 }
 
 /** The part of a creature type a new token takes over. */
@@ -287,13 +299,14 @@ export function setArchived(doc: EncounterDoc, archivedAt: string | null): Encou
 // --- Drawing --------------------------------------------------------------------------
 
 /**
- * A token as the board renderer draws it: creatures share one red ring. `imageUrl` is the
+ * A token as the board renderer draws it, with its faction's ring colour. `imageUrl` is the
  * creature type's picked icon, when the editor is online and knows it.
  */
 export function toBoardToken(
   token: LocalCreatureToken,
   grid: MapGrid,
   imageUrl: string | null = null,
+  factions: readonly Faction[] | null = null,
 ): BoardToken {
   return {
     id: token.id,
@@ -309,7 +322,7 @@ export function toBoardToken(
     colorIndex: null,
     version: 0,
     imageUrl,
-    color: null,
+    color: factionOf(factions, token.factionId).color,
     statuses: [],
     hidden: token.hidden ?? false,
     dead: false,

@@ -2,6 +2,7 @@
 
 - [DM map editor](dm-map-editor.md) - Set the grid, paint terrain, place features, elevation, entrances and creatures, describe the scene
 - [AI map generation](ai-map-generation.md) - Turn a layout plus scene text into a background image that fits the grid
+- [Factions](factions.md) - An encounter's creatures in factions with a name and a ring colour, dragged between them in the encounter builder; players see only the colour
 - [Token icons](token-icons.md) - Generated icons for creature types, and generated, uploaded or restyled portraits for characters, kept as versions
 
 # Sessions

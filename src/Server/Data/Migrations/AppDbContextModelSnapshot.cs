@@ -436,6 +436,10 @@ namespace OreanasOffice.Server.Data.Migrations
                     b.Property<DateTimeOffset?>("EndedAt")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<string>("Factions")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("FactionsJson");
+
                     b.Property<string>("Fog")
                         .HasColumnType("nvarchar(max)")
                         .HasColumnName("FogJson");
@@ -560,6 +564,9 @@ namespace OreanasOffice.Server.Data.Migrations
                         .HasColumnType("decimal(6,1)");
 
                     b.Property<Guid>("EncounterId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("FactionId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<bool>("Hidden")

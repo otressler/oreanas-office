@@ -62,6 +62,10 @@ public class Token
 
     public bool Dead { get; set; }
 
+    // The creature's faction among Encounter.Factions; null for the default, the first one
+    // (knowledge/features/factions.md). Always null for characters.
+    public Guid? FactionId { get; set; }
+
     // Counts moves and undos, starting at 0 when placed. Devices keep the position with
     // the higher version; saving a move requires the version it read (last move wins,
     // but two moves never interleave). See knowledge/decisions/realtime-sync.md.

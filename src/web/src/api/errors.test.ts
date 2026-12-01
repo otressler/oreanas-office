@@ -100,6 +100,7 @@ const ALL_CODES = {
   motifInUse: true,
   glossaryInvalid: true,
   revisionOutdated: true,
+  factionsInvalid: true,
 } satisfies Record<components['schemas']['ApiErrorCode'], true>
 
 function result(status: number, body?: unknown) {

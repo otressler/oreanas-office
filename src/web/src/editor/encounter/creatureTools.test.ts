@@ -15,10 +15,11 @@ const labels = (f: ReturnType<typeof encounterFixture>) =>
 const overlay = (f: ReturnType<typeof encounterFixture>) => f.map.getState().overlay
 
 describe('creature tools', () => {
-  it('registers the placement and select tools with their keys', () => {
+  it('registers the placement, select and factions tools with their keys', () => {
     expect(creatureTools.map((t) => [t.id, t.group, t.shortcut])).toEqual([
       ['creature-place', 'creatures', 'k'],
       ['creature-select', 'creatures', 'v'],
+      ['factions', 'creatures', 'g'],
     ])
   })
 })

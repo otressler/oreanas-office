@@ -45,6 +45,18 @@ export function EncounterIcon({ className }: IconProps) {
   )
 }
 
+/** Two groups of tokens: the factions. */
+export function FactionsIcon({ className }: IconProps) {
+  return (
+    <svg {...svg} className={className}>
+      <circle cx="7" cy="7" r="3.5" />
+      <circle cx="7" cy="17" r="3.5" />
+      <circle cx="17" cy="12" r="3.5" />
+      <path d="M12 3v18" opacity={0.5} />
+    </svg>
+  )
+}
+
 /** A cloud: fog of war. */
 export function FogIcon({ className }: IconProps) {
   return (

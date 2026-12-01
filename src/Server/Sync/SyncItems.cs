@@ -110,9 +110,11 @@ internal static class SyncItems
                         t.Hidden,
                         t.InitiativeModifier,
                         t.InitiativeRollMode,
-                        t.MaxHitPoints)),
+                        t.MaxHitPoints,
+                        t.FactionId)),
             ],
             encounter.SessionId,
             encounter.MapCopy,
-            encounter.Fog));
+            encounter.Fog,
+            encounter.Factions));
 }

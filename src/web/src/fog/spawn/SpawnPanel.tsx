@@ -2,13 +2,15 @@
 // picker of the campaign's creature types (the ones used in this fight first, and "Neue Art"
 // with only a name and a size), the bar while placing ("Fertig"), and the confirm bar
 // "3 Kreaturen erscheinen lassen?" with the "Verborgen" switch. Nothing reaches the players
-// before "Erscheinen lassen".
+// before "Erscheinen lassen". With more than one faction in the fight, the placing bar picks
+// the faction the next creatures join (knowledge/features/factions.md).
 import { useQueryClient } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
 import type { BoardState, CreatureSize } from '../../api/types'
 import { Button, SelectField, TextField } from '../../components/ui'
 import { de } from '../../text/de'
 import { CREATURE_SIZES } from '../../bestiary/creatureTypes'
+import { factionOf, factionsOf } from '../../encounters/factions'
 import { createSpawnType, spawnTypesKey, useSpawnTypes } from './bestiaryApi'
 import { orderTypes, placedByType, type SpawnDraft, type SpawnType } from './draft'
 
@@ -32,11 +34,12 @@ export function SpawnPanel({
   onDone,
   onResume,
   onHidden,
+  onFaction,
   onConfirm,
   onCancel,
 }: {
   campaignId: string
-  board: Pick<BoardState, 'tokens' | 'removedTokens'>
+  board: Pick<BoardState, 'tokens' | 'removedTokens'> & Partial<Pick<BoardState, 'factions'>>
   draft: SpawnDraft
   /** The picker is open: at the start, and for "Andere Art". */
   picking: boolean
@@ -51,6 +54,8 @@ export function SpawnPanel({
   onDone: () => void
   onResume: () => void
   onHidden: (hidden: boolean) => void
+  /** The faction the next creatures join. */
+  onFaction?: (factionId: string) => void
   onConfirm: () => void
   onCancel: () => void
 }) {
@@ -112,9 +117,32 @@ export function SpawnPanel({
     )
   }
   const placed = placedByType(draft)
+  const factions = factionsOf(board.factions)
+  const faction = factionOf(board.factions, draft.factionId)
   return (
     <section aria-label={t.button} data-testid="spawn-placing" style={style} className={panelClass}>
       {draft.picked && <p className="text-sm text-parchment">{t.placing(draft.picked.name)}</p>}
+      {factions.length > 1 && onFaction && (
+        <div className="flex items-end gap-2">
+          <span
+            aria-hidden
+            className="mb-2 size-6 shrink-0 rounded-full border-4 bg-table"
+            style={{ borderColor: faction.color }}
+          />
+          <SelectField
+            label={de.factions.label}
+            className="min-w-0 flex-1"
+            value={faction.id}
+            onChange={(event) => onFaction(event.target.value)}
+          >
+            {factions.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
+              </option>
+            ))}
+          </SelectField>
+        </div>
+      )}
       {placed.length > 0 && (
         <ul className="flex flex-wrap gap-1" aria-label={t.confirm(count)}>
           {placed.map(({ type, count: n }) => (

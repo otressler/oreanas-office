@@ -67,6 +67,7 @@ function pushTokens(encounter: LocalEncounter): SyncCreatureToken[] {
       initiativeModifier = null,
       initiativeRollMode = null,
       maxHitPoints = null,
+      factionId = null,
     }) => ({
       id,
       creatureTypeId,
@@ -78,6 +79,7 @@ function pushTokens(encounter: LocalEncounter): SyncCreatureToken[] {
       initiativeModifier,
       initiativeRollMode,
       maxHitPoints,
+      factionId,
     }),
   )
 }
@@ -152,6 +154,7 @@ export function recordPushItem(kind: ItemKind, record: ItemRecord): SyncPushItem
           tokens: pushTokens(r),
           sessionId: r.sessionId,
           fog: r.fog ?? null,
+          factions: r.factions ?? null,
         },
       }
     }
@@ -216,6 +219,8 @@ export function recordFromServer(item: SyncServerItem, existing?: ItemRecord): I
       sessionId: d.sessionId,
       mapCopy: d.mapCopy,
       fog: d.fog ?? null,
+      // Absent from servers older than factions (knowledge/features/factions.md).
+      factions: d.factions ?? null,
       recordVersion: LOCAL_ENCOUNTER_RECORD_VERSION,
     }
   }
@@ -300,6 +305,7 @@ function comparable(
         archivedAt: time(d.archivedAt),
         tokens: byKey(d.tokens, (t) => t.id),
         fog: d.fog ?? null,
+        factions: d.factions ?? null,
       })
     }
   }

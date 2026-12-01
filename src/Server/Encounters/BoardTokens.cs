@@ -23,6 +23,7 @@ public static class BoardTokens
             .Select(t => new Row
             {
                 Id = t.Id,
+                EncounterId = t.EncounterId,
                 Kind = t.Kind,
                 CharacterId = t.CharacterId,
                 CreatureTypeId = t.CreatureTypeId,
@@ -45,6 +46,7 @@ public static class BoardTokens
                 MaxHitPoints = t.MaxHitPoints ?? (t.CreatureType != null ? t.CreatureType.HitPoints : null),
                 HitPoints = t.HitPoints,
                 Dead = t.Dead,
+                FactionId = t.FactionId,
             })
             .ToListAsync(cancellationToken);
         if (rows.Count == 0)
@@ -54,6 +56,12 @@ public static class BoardTokens
 
         var statuses = await StatusViews.OnTokensAsync(db, tokens.Select(t => t.Id), cancellationToken);
         var colors = await db.CharacterColorIndexesAsync(campaignId, cancellationToken);
+        // A creature's ring is its faction's colour (knowledge/features/factions.md).
+        var encounterIds = rows.Select(t => t.EncounterId).Distinct().ToList();
+        var factions = await db.Encounters.AsNoTracking()
+            .Where(e => encounterIds.Contains(e.Id))
+            .Select(e => new { e.Id, e.Factions })
+            .ToDictionaryAsync(e => e.Id, e => e.Factions, cancellationToken);
         var board = rows
             .OrderBy(t => t.Kind == TokenKind.Creature ? 0 : 1)
             .ThenBy(t => LabelOf(t), StringComparer.OrdinalIgnoreCase)
@@ -72,13 +80,14 @@ public static class BoardTokens
                 t.CharacterId is { } characterId ? colors[characterId] : null,
                 t.Version,
                 t.ImageAssetId is { } imageId ? MapBackgrounds.Url(imageId) : null,
-                t.Color,
+                t.Kind == TokenKind.Character ? t.Color : FactionRules.Of(factions[t.EncounterId], t.FactionId)?.Color,
                 [.. statuses[t.Id]],
                 t.RemovedAt,
                 t.Hidden,
                 HitPointRules.Current(t.HitPoints, t.MaxHitPoints),
                 t.MaxHitPoints,
-                t.Dead))
+                t.Dead,
+                t.Kind == TokenKind.Creature ? FactionRules.Of(factions[t.EncounterId], t.FactionId)?.Id : null))
             .ToList();
         var characters = board
             .Where(t => t is { Kind: TokenKind.Character, OwnerUserId: not null, ColorIndex: not null })
@@ -94,6 +103,8 @@ public static class BoardTokens
     private sealed class Row
     {
         public Guid Id { get; init; }
+
+        public Guid EncounterId { get; init; }
 
         public TokenKind Kind { get; init; }
 
@@ -135,5 +146,7 @@ public static class BoardTokens
         public int? HitPoints { get; init; }
 
         public bool Dead { get; init; }
+
+        public Guid? FactionId { get; init; }
     }
 }

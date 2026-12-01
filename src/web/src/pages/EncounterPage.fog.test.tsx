@@ -515,8 +515,8 @@ describe('creature spawn', () => {
           encounterId: ids.encounter,
           hidden: false,
           creatures: [
-            { creatureTypeId: 'wolf', x: 1, y: 0 },
-            { creatureTypeId: 'wolf', x: 1, y: 1 },
+            { creatureTypeId: 'wolf', x: 1, y: 0, factionId: null },
+            { creatureTypeId: 'wolf', x: 1, y: 1, factionId: null },
           ],
         },
       ],
@@ -552,7 +552,7 @@ describe('creature spawn', () => {
         {
           encounterId: ids.encounter,
           hidden: true,
-          creatures: [{ creatureTypeId: 'wolf', x: 1, y: 1 }],
+          creatures: [{ creatureTypeId: 'wolf', x: 1, y: 1, factionId: null }],
         },
       ],
     ])

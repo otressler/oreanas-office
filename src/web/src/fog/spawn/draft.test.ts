@@ -6,6 +6,7 @@ import {
   isSpawnId,
   NEW_SPAWN,
   orderTypes,
+  pickSpawnFaction,
   pickSpawnType,
   placedByType,
   previewTokens,
@@ -109,8 +110,28 @@ describe('placing creatures', () => {
     expect(toRequest('enc-1', draft)).toEqual({
       encounterId: 'enc-1',
       hidden: true,
-      creatures: [{ creatureTypeId: 'goblin', x: 1, y: 1 }],
+      creatures: [{ creatureTypeId: 'goblin', x: 1, y: 1, factionId: null }],
     })
+  })
+
+  it('puts creatures into the faction picked before their tap; the default goes as null', () => {
+    const factions = [
+      { id: 'f-gegner', name: 'Gegner', color: '#e5484d' },
+      { id: 'f-allies', name: 'Verbündete', color: '#4cc76a' },
+    ]
+    let draft = tapSpawn(pickSpawnType(NEW_SPAWN, goblin), { x: 1, y: 1 }, grid, 'k1')
+    draft = pickSpawnFaction(draft, 'f-allies')
+    draft = tapSpawn(draft, { x: 3, y: 1 }, grid, 'k2')
+    draft = pickSpawnFaction(draft, 'f-gegner')
+    draft = tapSpawn(draft, { x: 2, y: 3 }, grid, 'k3')
+    expect(toRequest('enc-1', draft, factions).creatures.map((c) => c.factionId)).toEqual([
+      null,
+      'f-allies',
+      null,
+    ])
+    // The preview shows each in its faction's ring.
+    const preview = previewTokens(draft, { tokens: [], removedTokens: [], fog: null, factions })
+    expect(preview.map((token) => token.color)).toEqual(['#e5484d', '#4cc76a', '#e5484d'])
   })
 })
 

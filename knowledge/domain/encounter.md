@@ -22,6 +22,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-10-14T21:55:33Z }
 | `archivedAt` | timestamp, nullable | Set when a `dm` member archives the encounter |
 | `fog`, `fogVersion` | JSON document, nullable; int | Later: hidden cells and named areas ([fog of war](/features/fog-of-war.md)) |
 | `initiative`, `initiativeVersion` | JSON document, nullable; int | The session DM's initiative list in turn order, null while off; the version is raised by every change ([initiative](/features/initiative.md)) |
+| `factions` | JSON list, nullable | Up to 8 `{ id, name, color }` in order, the first the default that new creatures join and that can't be deleted; null while only "Gegner" in red. Set while preparing and synced with the encounter; a running fight keeps them ([factions](/features/factions.md)) |
 
 # Contains
 

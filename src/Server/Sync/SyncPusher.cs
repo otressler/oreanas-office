@@ -385,10 +385,25 @@ internal sealed class SyncPusher(AppDbContext db, Guid userId, TimeProvider time
             return (Reject(item, new ApiError(ApiErrorCode.MapInvalid, "battleMapId")), false);
         }
 
+        if (FactionRules.Check(data.Factions) is { } factionField)
+        {
+            return (Reject(item, new ApiError(ApiErrorCode.FactionsInvalid, factionField)), false);
+        }
+
+        var factions = FactionRules.Normalize(data.Factions);
         var tokens = data.Tokens ?? [];
         if (await CheckTokensAsync(item, tokens, cancellationToken) is { } tokenError)
         {
             return (tokenError, false);
+        }
+
+        // A creature belongs to one of the pushed factions, or to the default (null).
+        for (var i = 0; i < tokens.Count; i++)
+        {
+            if (!FactionRules.Known(factions, tokens[i].FactionId))
+            {
+                return (Reject(item, new ApiError(ApiErrorCode.FactionsInvalid, $"tokens[{i}]")), false);
+            }
         }
 
         // The server takes each creature's elevation from the map's current layout. Ready
@@ -432,6 +447,7 @@ internal sealed class SyncPusher(AppDbContext db, Guid userId, TimeProvider time
         encounter.Status = data.Status;
         encounter.ArchivedAt = data.ArchivedAt;
         encounter.Fog = data.Fog is { } fog ? FogCells.Normalize(fog) : null;
+        encounter.Factions = factions;
         encounter.UpdatedAt = now;
         encounter.UpdatedByUserId = userId;
         if (existing is not null)
@@ -461,6 +477,7 @@ internal sealed class SyncPusher(AppDbContext db, Guid userId, TimeProvider time
             token.InitiativeModifier = pushed.InitiativeModifier;
             token.InitiativeRollMode = pushed.InitiativeRollMode;
             token.MaxHitPoints = pushed.MaxHitPoints;
+            token.FactionId = FactionRules.Stored(factions, pushed.FactionId);
             token.Size = pushed.Size;
             token.X = pushed.X;
             token.Y = pushed.Y;

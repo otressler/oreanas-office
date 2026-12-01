@@ -5,7 +5,7 @@
 // shows only the active tool's panel, the header holds what belongs to the whole map or
 // encounter, and the status bar shows live information.
 import { backgroundTool } from './background'
-import { creatureTools, EncounterMenu, encounterTool } from './encounter'
+import { creatureTools, EncounterMenu, encounterTool, factionsTool } from './encounter'
 import { ChecksStatus, featureTools } from './features'
 import { fogTool } from './fog'
 import { descriptionTool, sceneHeaderItems, sceneStatusItems } from './scene'
@@ -26,9 +26,9 @@ export const editorTools: EditorTool[] = [
   resizeTool,
 ].sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group))
 
-/** The tools of encounter mode; a read-only encounter has only the encounter itself. */
+/** The tools of encounter mode; a read-only encounter has the encounter itself and its factions. */
 export const encounterModeTools: EditorTool[] = [...creatureTools, fogTool, encounterTool]
-export const readOnlyEncounterTools: EditorTool[] = [encounterTool]
+export const readOnlyEncounterTools: EditorTool[] = [encounterTool, factionsTool]
 
 /** Shown in every mode of the editor: the sync status. */
 export const editorHeaderItems = [SyncStatusItem]

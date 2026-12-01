@@ -7,7 +7,8 @@ import { footprint, tokenAt, type GridPoint } from '../../board/geometry'
 import { de } from '../../text/de'
 import type { CreatureSize } from '../../api/types'
 import type { EditorTool, ToolContext } from '../tools'
-import { PlaceIcon, SelectCreatureIcon } from './icons'
+import { FactionsIcon, PlaceIcon, SelectCreatureIcon } from './icons'
+import { FactionsPanel } from './FactionsPanel'
 import { PlacePanel, SelectCreaturePanel } from './panels'
 import { useFogOptions } from '../fog/options'
 import { pickedType } from './picked'
@@ -167,5 +168,26 @@ export const selectCreatureTool: EditorTool = {
   },
 }
 
+/**
+ * "Fraktionen" (knowledge/features/factions.md): mostly its panel. A click on the map selects
+ * the creature there, which marks its row in the panel; nothing moves.
+ */
+export const factionsTool: EditorTool = {
+  id: 'factions',
+  group: 'creatures',
+  label: t.tools.factions,
+  shortcut: 'g',
+  Icon: FactionsIcon,
+  Panel: FactionsPanel,
+  cursor: 'default',
+
+  onPointerDown(pointer, ctx) {
+    const encounter = ctx.encounter
+    if (!encounter) return
+    const { doc, selectedId, select } = encounter.getState()
+    select(tokenAt(doc.tokens, pointer.cell, selectedId)?.id ?? null)
+  },
+}
+
 /** The tools of encounter mode, in toolbar order. */
-export const creatureTools: EditorTool[] = [placeTool, selectCreatureTool]
+export const creatureTools: EditorTool[] = [placeTool, selectCreatureTool, factionsTool]

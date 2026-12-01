@@ -17,7 +17,8 @@ public sealed class TableSpawns(TableFog fog, AppDbContext db, TimeProvider time
     private const int SaveAttempts = 5;
 
     // Errors: TokenNotFound, EncounterNotActive, NotSessionDm, SpawnInvalid (none, more than
-    // MaxCreatures, or a creature type outside the campaign), TargetInvalid (a footprint not
+    // MaxCreatures, a creature type outside the campaign, or a faction the encounter doesn't
+    // have), TargetInvalid (a footprint not
     // on walkable cells inside the map). TokenIds are in the order of the request.
     public async Task<(ApiErrorCode? Error, ChangeOutcome? Outcome, List<Guid>? TokenIds)> SpawnAsync(
         Guid userId, ConnectionMode mode, SpawnCreaturesRequest? request)
@@ -42,6 +43,11 @@ public sealed class TableSpawns(TableFog fog, AppDbContext db, TimeProvider time
             }
 
             var encounter = fight!.Encounter;
+            if (creatures.Any(c => !FactionRules.Known(encounter.Factions, c.FactionId)))
+            {
+                return (ApiErrorCode.SpawnInvalid, null, null);
+            }
+
             var typeIds = creatures.Select(c => c.CreatureTypeId).Distinct().ToList();
             var types = await db.CreatureTypes.AsNoTracking()
                 .Where(t => t.CampaignId == encounter.CampaignId && typeIds.Contains(t.Id))
@@ -73,6 +79,7 @@ public sealed class TableSpawns(TableFog fog, AppDbContext db, TimeProvider time
                     Y = y,
                     Elevation = fight.Grid.PlacementElevation(size, x, y),
                     Hidden = request.Hidden,
+                    FactionId = FactionRules.Stored(encounter.Factions, creatures[i].FactionId),
                     // The request's order is the placement order.
                     CreatedAt = now.AddTicks(i),
                 });

@@ -34,6 +34,7 @@ import { hiddenInSameAreas } from './hiddenHere'
 import { SpawnPanel } from './spawn/SpawnPanel'
 import {
   NEW_SPAWN,
+  pickSpawnFaction,
   finishSpawn,
   pickSpawnType,
   previewTokens,
@@ -231,7 +232,7 @@ export function useDmFog({
     setBusy(true)
     setError(null)
     try {
-      const result = await table.spawnCreatures(toRequest(board.encounterId, spawn))
+      const result = await table.spawnCreatures(toRequest(board.encounterId, spawn, board.factions))
       if (result.error) setError(de.errors[result.error])
       else {
         leaveModes()
@@ -351,6 +352,7 @@ export function useDmFog({
             onDone={() => setSpawn((current) => finishSpawn(current))}
             onResume={() => setSpawn((current) => resumeSpawn(current))}
             onHidden={(on) => setSpawn((current) => setSpawnHidden(current, on))}
+            onFaction={(id) => setSpawn((current) => pickSpawnFaction(current, id))}
             onConfirm={() => void confirmSpawn()}
             onCancel={leaveModes}
           />

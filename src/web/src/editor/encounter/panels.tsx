@@ -20,7 +20,9 @@ import { useLocalUser } from '../../offline/localUser'
 import type { LocalCreatureToken, LocalCreatureType } from '../../offline/model'
 import { syncThenStart } from '../../sync'
 import { de } from '../../text/de'
+import { factionOf, factionsOf } from '../../encounters/factions'
 import { saveEncounter } from './encounters'
+import { setTokenFaction } from './factionChanges'
 import { pickType, usePickedState } from './picked'
 import { useEncounter, useEncounterStore } from './store'
 import { FogChecks } from '../fog/FogPanel'
@@ -98,6 +100,7 @@ export function SelectCreaturePanel() {
   return (
     <div className="flex flex-col gap-3">
       <LabelField key={token.id} id={token.id} label={token.label} disabled={readOnly} />
+      <FactionField token={token} disabled={readOnly} />
       <label className="flex min-h-9 items-center gap-2 text-sm">
         <input
           type="checkbox"
@@ -278,6 +281,49 @@ function HitPointsField({
       <p id={`${fieldId}-hint`} className={`text-sm ${invalid ? 'text-red-300' : 'text-dim'}`}>
         {invalid ? t.hitPointsInvalid : t.hitPointsHint}
       </p>
+    </div>
+  )
+}
+
+/**
+ * The creature's faction (knowledge/features/factions.md); the "Fraktionen" tool does the
+ * same by dragging. Shown only once the encounter has more than one faction.
+ */
+function FactionField({ token, disabled }: { token: LocalCreatureToken; disabled: boolean }) {
+  const store = useEncounterStore()
+  const stored = useEncounter((s) => s.doc.factions)
+  const fieldId = useId()
+  const factions = factionsOf(stored)
+  if (factions.length < 2) return null
+  const own = factionOf(stored, token.factionId)
+  return (
+    <div className="flex flex-col gap-1">
+      <label htmlFor={fieldId} className="text-sm text-dim">
+        {de.factions.label}
+      </label>
+      <div className="flex items-center gap-2">
+        <span
+          aria-hidden
+          className="size-6 shrink-0 rounded-full border-4 bg-table"
+          style={{ borderColor: own.color }}
+        />
+        <select
+          id={fieldId}
+          className={`${inputClass} min-w-0 flex-1`}
+          value={own.id}
+          disabled={disabled}
+          onChange={(event) => {
+            const factionId = event.target.value
+            store.getState().apply((doc) => setTokenFaction(doc, token.id, factionId))
+          }}
+        >
+          {factions.map((faction) => (
+            <option key={faction.id} value={faction.id}>
+              {faction.name}
+            </option>
+          ))}
+        </select>
+      </div>
     </div>
   )
 }

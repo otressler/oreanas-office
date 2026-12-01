@@ -5199,7 +5199,8 @@
           "motifSuggestionFailed",
           "revisionOutdated",
           "motifInUse",
-          "glossaryInvalid"
+          "glossaryInvalid",
+          "factionsInvalid"
         ]
       },
       "ApproveArtRequest": {
@@ -5569,6 +5570,15 @@
                 "$ref": "#/components/schemas/InitiativeView"
               }
             ]
+          },
+          "factions": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/Faction"
+            }
           }
         }
       },
@@ -5695,6 +5705,13 @@
           "dead": {
             "type": "boolean",
             "default": false
+          },
+          "factionId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },
@@ -6479,6 +6496,7 @@
               "revisionOutdated",
               "motifInUse",
               "glossaryInvalid",
+              "factionsInvalid",
               null
             ]
           },
@@ -6661,6 +6679,26 @@
           "exit",
           "both"
         ]
+      },
+      "Faction": {
+        "required": [
+          "id",
+          "name",
+          "color"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          }
+        }
       },
       "FogArea": {
         "required": [
@@ -6998,6 +7036,7 @@
               "revisionOutdated",
               "motifInUse",
               "glossaryInvalid",
+              "factionsInvalid",
               null
             ]
           },
@@ -7115,6 +7154,7 @@
               "revisionOutdated",
               "motifInUse",
               "glossaryInvalid",
+              "factionsInvalid",
               null
             ]
           }
@@ -7543,6 +7583,7 @@
               "revisionOutdated",
               "motifInUse",
               "glossaryInvalid",
+              "factionsInvalid",
               null
             ]
           },
@@ -7668,6 +7709,7 @@
               "revisionOutdated",
               "motifInUse",
               "glossaryInvalid",
+              "factionsInvalid",
               null
             ]
           },
@@ -8645,6 +8687,7 @@
               "revisionOutdated",
               "motifInUse",
               "glossaryInvalid",
+              "factionsInvalid",
               null
             ]
           },
@@ -9408,6 +9451,13 @@
           "y": {
             "type": "integer",
             "format": "int32"
+          },
+          "factionId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },
@@ -9514,6 +9564,7 @@
               "revisionOutdated",
               "motifInUse",
               "glossaryInvalid",
+              "factionsInvalid",
               null
             ]
           },
@@ -10995,6 +11046,7 @@
               "revisionOutdated",
               "motifInUse",
               "glossaryInvalid",
+              "factionsInvalid",
               null
             ]
           },
@@ -11156,6 +11208,13 @@
               "integer"
             ],
             "format": "int32"
+          },
+          "factionId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },
@@ -11252,6 +11311,15 @@
                 "$ref": "#/components/schemas/FogDocument"
               }
             ]
+          },
+          "factions": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/Faction"
+            }
           }
         }
       },
@@ -11313,6 +11381,15 @@
                 "$ref": "#/components/schemas/FogDocument"
               }
             ]
+          },
+          "factions": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/Faction"
+            }
           }
         }
       },
@@ -12471,6 +12548,7 @@
               "revisionOutdated",
               "motifInUse",
               "glossaryInvalid",
+              "factionsInvalid",
               null
             ]
           },

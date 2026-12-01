@@ -159,7 +159,8 @@ public enum ApiErrorCode
     // ReadOnlyConnection: a spectator screen, or a shared screen outside local mode, tried to
     // act (move, ping, set statuses, remove, spawn).
     ReadOnlyConnection,
-    // SpawnInvalid: no creatures, too many, or a creature type outside the campaign.
+    // SpawnInvalid: no creatures, too many, a creature type outside the campaign, or a faction
+    // the encounter doesn't have.
     SpawnInvalid,
     // NotLocalMode: a shared screen was asked for in a session that isn't in local mode.
     NotLocalMode,
@@ -207,4 +208,11 @@ public enum ApiErrorCode
     // GlossaryInvalid: an uploaded glossary needs 1 to 500 entries, each with a unique name of up
     // to 60 characters, a tag of up to 30 and a text of 1 to 8,000.
     GlossaryInvalid,
+
+    // Factions (knowledge/features/factions.md).
+    // FactionsInvalid: an encounter's factions are malformed (more than 8, an empty or
+    // repeated id, a name empty, over 40 characters or taken ignoring case, a colour that isn't
+    // "#rrggbb"), or a creature names a faction the encounter doesn't have. Field is
+    // "factions", "factions[i]" or "tokens[i]".
+    FactionsInvalid,
 }

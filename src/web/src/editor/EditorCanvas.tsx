@@ -79,6 +79,7 @@ export function EditorCanvas({ tool, encounter = null, onHover, className }: Edi
   const selectedTokenId = useOptionalEncounter(encounter, (s) => s.selectedId, null)
   // Fog (knowledge/features/fog-of-war.md): hidden cells hatched, creatures without numbers.
   const fog = useOptionalEncounter(encounter, (s) => s.doc.fog ?? null, null)
+  const factions = useOptionalEncounter(encounter, (s) => s.doc.factions ?? null, null)
   const fogScene = useMemo(
     () => (fog ? buildFogScene(hiddenOfDocument(fog), doc.width, doc.height) : null),
     [fog, doc.width, doc.height],
@@ -335,7 +336,7 @@ export function EditorCanvas({ tool, encounter = null, onHover, className }: Edi
       const bad = misplacedIds(grid, tokens)
       // Numbers only come at the table, when players first see a creature.
       const drawn = tokens.map((token) => {
-        const board = toBoardToken(token, grid, iconUrl(token))
+        const board = toBoardToken(token, grid, iconUrl(token), factions)
         return fog
           ? {
               ...board,
@@ -359,7 +360,7 @@ export function EditorCanvas({ tool, encounter = null, onHover, className }: Edi
         )
       }
     },
-    [doc, tokens, selectedTokenId, iconUrl, images, fog, typeNames],
+    [doc, tokens, selectedTokenId, iconUrl, images, fog, typeNames, factions],
   )
 
   const drawOverlayShape = useCallback(
